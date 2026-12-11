@@ -57,6 +57,7 @@ model Category {
   id           String        @id @default(uuid()) @db.Uuid
   name         String        @db.VarChar(100)
   iconName     String        @db.VarChar(30)
+  type         String        @db.VarChar(25)
   userId       String        @db.Uuid
   user         User          @relation(fields: [userId], references: [id])
   transactions Transaction[]
