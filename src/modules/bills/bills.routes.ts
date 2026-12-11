@@ -6,4 +6,4 @@ export const billsRouter = Router()
 
 billsRouter.get("/", billsController.index)
 billsRouter.get("/:id", billsController.show)
-
+billsRouter.post("/", billsController.save)
