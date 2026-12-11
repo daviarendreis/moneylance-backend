@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { billsController } from './bills.controller.js';
+import { errorHandler } from '../../middlewares/error-handler.js';
 
 export const billsRouter = Router()
 
