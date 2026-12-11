@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String        @db.VarChar(100)
+  email        String        @unique @db.VarChar(255)
+  passwordHash String        @db.VarChar(255)
+  createdAt    DateTime      @default(now()) @db.Timestamptz()
+  transactions Transaction[]
+  bills        Bill[]
+  categories   Category[]
+}
+
+model Transaction {
+  id              String    @id @default(uuid()) @db.Uuid
+  description     String    @db.VarChar(255)
+  amount          Decimal   @db.Decimal(10, 2)
+  type            String    @db.VarChar(25)
+  transactionDate DateTime  @default(now()) @db.Date
+  createdAt       DateTime  @default(now()) @db.Timestamptz()
+  referenceMonth  DateTime? @db.Date
+  userId          String    @db.Uuid
+  user            User      @relation(fields: [userId], references: [id])
+  billId          String?   @db.Uuid
+  bill            Bill?     @relation(fields: [billId], references: [id], onDelete: Restrict)
+  categoryId      String    @db.Uuid
+  category        Category  @relation(fields: [categoryId], references: [id])
+
+  @@unique([billId, referenceMonth])
+}
+
+model Bill {
+  id           String        @id @default(uuid()) @db.Uuid
+  title        String        @db.VarChar(100)
+  isRecurring  Boolean       @default(false)
+  dueDate      DateTime      @db.Date
+  archivedAt   DateTime?     @db.Timestamptz()
+  createdAt    DateTime      @default(now()) @db.Timestamptz()
+  userId       String        @db.Uuid
+  user         User          @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+}
+
+model Category {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String        @db.VarChar(100)
+  iconName     String        @db.VarChar(30)
+  userId       String        @db.Uuid
+  user         User          @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+}
