@@ -91,5 +91,35 @@ export const billsController = {
         })
 
         return res.json(archived)
+    }, 
+
+    delete: async (req: Request, res: Response) => {
+        const { id } = req.params
+
+        if (!isValidUuid(id)) {
+            return res.status(400).json({ message: "Invalid ID"})
+        }
+
+        const bill = await prisma.bill.findFirst({
+            where: { id, userId: USER_ID }
+        })
+
+        if (!bill) {
+            return res.status(404).json({ message: "Bill not found" })
+        }
+
+        const transactionsCount = await prisma.transaction.count({
+            where: { billId: id }
+        })
+
+        if (transactionsCount > 0) {
+            return res.status(409).json({ message: "This bill cannot be deleted because it already has recorded transactions. Try archiving it."})
+        }
+
+        await prisma.bill.delete({
+            where: {id, userId: USER_ID}
+        })
+
+        res.status(204).send()
     }
 }
