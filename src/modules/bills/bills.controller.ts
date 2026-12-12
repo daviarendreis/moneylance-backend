@@ -1,12 +1,9 @@
 import type { Request, Response } from "express"
 import { prisma } from "../../lib/prisma.js"
 import { isValidUuid, parseDate } from "../../shared/validators.js"
+import { getCurrentUser } from "../../lib/current-user.js"
 
-const USER_ID = process.env.USER_ID // TODO: replace with user from auth token
-
-if (!USER_ID) {
-    throw new Error("USER_ID is not defined")
-}
+const USER_ID = getCurrentUser()
 
 export const billsController = {
     index: async (req: Request, res: Response) => {

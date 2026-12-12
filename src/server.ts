@@ -2,12 +2,14 @@ import "dotenv/config"
 import express from "express";
 import { billsRouter } from "./modules/bills/bills.routes.js";
 import { errorHandler } from "./middlewares/error-handler.js";
+import { categoriesRouter } from "./modules/categories/categories.routes.js";
 
 const app = express()
 
 app.use(express.json())
 
 app.use("/bills", billsRouter)
+app.use("/categories", categoriesRouter)
 
 app.use(errorHandler)
 
