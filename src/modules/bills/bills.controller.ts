@@ -64,5 +64,32 @@ export const billsController = {
         })
 
         res.status(201).json(bill)
+    },
+
+    archive: async (req: Request, res: Response) => {
+        const { id } = req.params
+
+        if (!isValidUuid(id)) {
+            return res.status(400).json({ message: "Invalid ID"})
+        }
+
+        const bill = await prisma.bill.findFirst({
+            where: { id, userId: USER_ID }
+        })
+
+        if (!bill) {
+            return res.status(404).json({ message: "Bill not found" })
+        }
+
+        if (bill.archivedAt) {
+            return res.json(bill)
+        }
+
+        const archived = await prisma.bill.update({
+            where: { id },
+            data: { archivedAt: new Date() }
+        })
+
+        return res.json(archived)
     }
 }
