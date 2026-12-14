@@ -44,9 +44,9 @@ export const billsController = {
         if ((isRecurring !== undefined && typeof isRecurring !== "boolean")) {
             return res.status(400).json({ message: "isRecurring must be of type boolean or undefined"})
         }
-
+    
         const date = parseDate(dueDate)
-
+    
         if (date === null ) {
             return res.status(400).json({ message: "dueDate must be a valid date (YYYY-MM-DD)"})
         }
@@ -59,7 +59,7 @@ export const billsController = {
                 userId: USER_ID
             }
         })
-
+    
         res.status(201).json(bill)
     },
 
