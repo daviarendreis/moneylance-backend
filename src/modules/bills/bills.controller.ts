@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
 import { prisma } from "../../lib/prisma.js"
-import { isValidUuid, parseDate } from "../../shared/validators.js"
+import { isValidUuid, parseDate, parseText } from "../../shared/validators.js"
 import { getCurrentUser } from "../../lib/current-user.js"
 
 const USER_ID = getCurrentUser()
@@ -36,9 +36,9 @@ export const billsController = {
     save: async (req: Request, res: Response) => {
         const { title, dueDate, isRecurring} = req.body ?? {}
 
-        const trimmedTitle = typeof title === "string" ? title.trim() : ""
-        if (trimmedTitle.length === 0 || trimmedTitle.length > 100) {
-                return res.status(400).json({ message: "title is required (max 100 characters)"})
+        const trimmedTitle = parseText( title, 100)
+        if (trimmedTitle === null) { 
+            return res.status(400).json({ message: "title is required (max 100 characters)"})
         }
 
         if ((isRecurring !== undefined && typeof isRecurring !== "boolean")) {
