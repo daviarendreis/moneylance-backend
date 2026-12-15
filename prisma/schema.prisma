@@ -61,4 +61,5 @@ model Category {
   userId       String        @db.Uuid
   user         User          @relation(fields: [userId], references: [id])
   transactions Transaction[]
+  @@unique([userId, name])
 }
