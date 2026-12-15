@@ -5,5 +5,5 @@ export const transactionsRouter = Router()
 
 transactionsRouter.get("/", transactionsController.index)
 transactionsRouter.post("/", transactionsController.save)
-//transactionsRouter.get("/:id", transactionsController.show)
-//transactionsRouter.delete("/:id", transactionsController.delete)
+transactionsRouter.get("/:id", transactionsController.show)
+transactionsRouter.delete("/:id", transactionsController.delete)

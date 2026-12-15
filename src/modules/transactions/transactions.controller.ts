@@ -5,23 +5,37 @@ import { isValidUuid, parseAmount, parseDate, parseText } from "../../shared/val
 
 const USER_ID = getCurrentUser();
 const TRANSACTION_TYPES = ["income", "expense"]
+const INCLUDE_CATEGORY = {
+  category: { select: { name: true, iconName: true, type: true } }
+}
 
 export const transactionsController = {
   index: async (req: Request, res: Response) => {
     const transactions = await prisma.transaction.findMany({
       where: { userId: USER_ID },
       orderBy: [{ transactionDate: "desc" }, { createdAt: "desc" }],
-      include: {
-        category: {
-          select: {
-            name: true,
-            iconName: true,
-            type: true,
-          },
-        },
-      },
+      include: INCLUDE_CATEGORY,
     });
     res.json(transactions);
+  },
+
+  show: async (req: Request, res: Response) => {
+    const id = req.params.id
+
+    if (!isValidUuid(id)) {
+        return res.status(400).json({ message: "Invalid ID"})
+    }
+
+    const transaction = await prisma.transaction.findFirst({
+        where: { id, userId: USER_ID },
+        include: INCLUDE_CATEGORY
+    })
+
+    if (!transaction) {
+        return res.status(404).json({ message: "Transaction not found" })
+    }
+
+    res.json(transaction)
   },
 
   save: async (req: Request, res: Response) => {
@@ -72,5 +86,27 @@ export const transactionsController = {
     })
 
     res.status(201).json(transaction)
+  }, 
+
+  delete: async (req: Request, res: Response) => {
+    const { id } = req.params
+    
+    if (!isValidUuid(id)) {
+        return res.status(400).json({ message: "Invalid ID"})
+    }
+
+    const transaction = await prisma.transaction.findFirst({
+        where: { id, userId: USER_ID }
+    })
+
+    if (!transaction) {
+        return res.status(404).json({ message: "Transaction not found" })
+    }
+
+    await prisma.transaction.delete({
+        where: {id, userId: USER_ID}
+    })
+
+    res.status(204).send()
   }
 };
