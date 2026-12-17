@@ -2,17 +2,38 @@ import type { Request, Response } from "express"
 import { prisma } from "../../lib/prisma.js"
 import { isValidUuid, parseAmount, parseDate, parseMonth, parseText } from "../../shared/validators.js"
 import { getCurrentUser } from "../../lib/current-user.js"
+import { getCurrentMonth } from "../../shared/dates.js"
 
 const USER_ID = getCurrentUser()
 
 export const billsController = {
     index: async (req: Request, res: Response) => {
+
+        const month = getCurrentMonth()
+
         const bills = await prisma.bill.findMany({
             where: { userId: USER_ID, archivedAt: null },
-            orderBy: { dueDate: "asc"}
+            orderBy: { dueDate: "asc"},
+            include: {
+                transactions: {
+                    where: {
+                        OR: [
+                            { referenceMonth: month },
+                            { bill: { isRecurring: false } }
+                        ]
+                    },
+                    select: { amount: true }
+                }
+            }
         })
 
-        res.json(bills)
+        const result = bills.map(({ transactions, ...bill }) => ({
+            ...bill,
+            isPaid: transactions.length > 0,
+            paidAmount: transactions[0]?.amount ?? null
+            }))
+
+        res.json(result)
     },
 
     show: async (req: Request, res: Response) => {
