@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
 import { prisma } from "../../lib/prisma.js"
-import { isValidUuid, parseDate, parseText } from "../../shared/validators.js"
+import { isValidUuid, parseAmount, parseDate, parseMonth, parseText } from "../../shared/validators.js"
 import { getCurrentUser } from "../../lib/current-user.js"
 
 const USER_ID = getCurrentUser()
@@ -118,5 +118,81 @@ export const billsController = {
         })
 
         res.status(204).send()
+    }, 
+
+    pay: async (req: Request, res: Response) => {
+        const { id } = req.params
+        const { amount, categoryId, referenceMonth, transactionDate } = req.body ?? {}
+
+        if (!isValidUuid(id)) {
+            return res.status(400).json({ message: "Invalid ID"})
+        }
+        
+        const bill = await prisma.bill.findFirst({
+            where: { id, userId: USER_ID }
+        })
+
+        if (!bill) {
+            return res.status(404).json({ message: "Bill not found" })
+        }
+
+        if (bill.archivedAt) {
+           return res.status(409).json({ message: "Archived bills cannot be paid" })
+        }
+
+        if (!isValidUuid(categoryId)) {
+            return res.status(400).json({ message: "Invalid categoryId"})
+        }
+
+        const parsedAmount = parseAmount(amount)
+        if (parsedAmount === null) {
+            return res.status(400).json({ message: "amount must be a positive number with up to 2 decimal places"})
+        }
+
+        const category = await prisma.category.findFirst({
+            where: { id: categoryId, userId: USER_ID}
+        })
+        if (!category) {
+            return res.status(404).json({ message: "Category not found"})
+        }
+        if (category.type !== "expense" && category.type !== "both") {
+            return res.status(400).json({ message: "Category must be of type expense or both"})
+        }
+
+        const date = parseDate(transactionDate)
+        if (transactionDate !== undefined && date === null) {
+            return res.status(400).json({ message: "transactionDate must be a valid date (YYYY-MM-DD)" })
+        }
+
+        const parsedMonth = parseMonth(referenceMonth)
+        if ( parsedMonth === null ) {
+            return res.status(400).json({ message: "referenceMonth must be a valid month (YYYY-MM)" })
+        }
+
+        const existsPayment = await prisma.transaction.findFirst({
+            where: bill.isRecurring? 
+                { referenceMonth: parsedMonth, billId: id} :
+                { billId: id }
+        })
+
+        if (existsPayment) {
+            return res.status(409).json({ message: "This bill has already been paid"})
+        }
+
+
+        const transaction = await prisma.transaction.create({
+            data: {
+                description: bill.title,
+                amount: parsedAmount,
+                type: "expense",
+                categoryId: categoryId,
+                billId: id,
+                referenceMonth: parsedMonth,
+                userId: USER_ID,
+                ...(date !== null ? { transactionDate: date } : {})
+            }
+        })
+
+        res.status(201).json(transaction)
     }
 }
