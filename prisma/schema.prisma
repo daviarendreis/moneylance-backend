@@ -21,6 +21,7 @@ model User {
   transactions Transaction[]
   bills        Bill[]
   categories   Category[]
+  refreshToken RefreshToken[]
 }
 
 model Transaction {
@@ -61,5 +62,15 @@ model Category {
   userId       String        @db.Uuid
   user         User          @relation(fields: [userId], references: [id])
   transactions Transaction[]
+
   @@unique([userId, name])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique @db.VarChar(64)
+  expiresAt   DateTime @db.Timestamptz()
+  createdAt DateTime @default(now()) @db.Timestamptz()
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
