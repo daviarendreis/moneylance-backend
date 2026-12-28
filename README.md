@@ -25,6 +25,7 @@ Requirements: Node.js 24, Git and PostgreSQL, with an empty database created for
 ```bash
    node -e "console.log(crypto.randomUUID())"
 ```
+   - `CORS_ORIGINS`: comma-separated list of front-end origins allowed to call the API
 3. Apply the migrations and generate the Prisma client (Prisma 7 doesn't generate it automatically):
 ```bash
    npx prisma migrate dev
